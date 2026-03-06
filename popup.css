@@ -1,0 +1,297 @@
+:root {
+  --panel-bg: #121920;
+  --panel-edge: #2a3948;
+  --text: #e8edf2;
+  --muted: #9db0c1;
+  --warn: #ff5a5a;
+  --accent: #5ab5ff;
+  --meter-bg: #0f141b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 420px;
+  background: radial-gradient(circle at top right, #1f2c38 0%, #11161c 48%, #0d1116 100%);
+  color: var(--text);
+  font: 13px/1.3 "Trebuchet MS", "Segoe UI", sans-serif;
+}
+
+.panel {
+  padding: 12px 12px 10px;
+  border: 1px solid var(--panel-edge);
+  background: linear-gradient(180deg, #16202a 0%, #10161d 100%);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.panel-header h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.bypass-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.main-ui {
+  display: grid;
+  grid-template-columns: 136px 1fr;
+  gap: 12px;
+  align-items: start;
+  margin-bottom: 8px;
+}
+
+.meter-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.meter-track {
+  position: relative;
+  width: 112px;
+  height: 262px;
+  overflow: hidden;
+  border: 1px solid #3d4f60;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #0d1318 0%, #101821 100%);
+}
+
+.meter-grid {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to top,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(255, 255, 255, 0.04) 1px,
+      transparent 1px,
+      transparent 18px
+    );
+  pointer-events: none;
+}
+
+.compression-zone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 28%;
+  background: linear-gradient(180deg, rgba(255, 90, 90, 0.28), rgba(255, 90, 90, 0.08));
+  pointer-events: none;
+}
+
+.meter-fill {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, #ffe39f 0%, #ffb940 42%, #f07a33 100%);
+  transition: height 100ms linear;
+}
+
+.output-marker {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  bottom: 0%;
+  background: #78ffbc;
+  box-shadow: 0 0 8px rgba(120, 255, 188, 0.7);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.threshold-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 6;
+}
+
+.threshold-dot {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin-top: 11px;
+  background: var(--warn);
+  box-shadow: 0 0 8px rgba(255, 90, 90, 0.95);
+}
+
+.ratio-ladder {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.ratio-drag-zone {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 40%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 3;
+}
+
+.ratio-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  border-radius: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 5px rgba(90, 181, 255, 0.75);
+}
+
+.db-mark {
+  position: absolute;
+  right: 4px;
+  color: #8ea3b6;
+  font-size: 10px;
+  pointer-events: none;
+}
+
+.db-top {
+  top: 4px;
+}
+
+.db-bottom {
+  bottom: 4px;
+}
+
+.readouts {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.hint {
+  margin: 0 0 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.readout-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  min-height: 16px;
+}
+
+.readout-row span {
+  color: var(--muted);
+}
+
+.readout-row strong {
+  color: #dce9f5;
+}
+
+.reduction-track {
+  width: 100%;
+  height: 9px;
+  border: 1px solid #3c5062;
+  border-radius: 999px;
+  background: #0d1319;
+  overflow: hidden;
+}
+
+.reduction-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ffc96a, #ff7c3d, #ff3f3f);
+  transition: width 100ms linear;
+}
+
+.reduction-note {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 11px;
+  min-height: 15px;
+}
+
+.dial-bank {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.dial {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+
+.dial-knob {
+  --dial-angle: -90deg;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #4b5f71;
+  border-radius: 999px;
+  margin: 0;
+  padding: 0;
+  background:
+    radial-gradient(circle at 30% 30%, #2f4152 0%, #1c2732 45%, #141d26 100%);
+  box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.12);
+  cursor: ns-resize;
+  touch-action: none;
+  position: relative;
+}
+
+.dial-indicator {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 14px;
+  background: #9fd0ff;
+  transform-origin: center 11px;
+  transform: translate(-50%, -100%) rotate(var(--dial-angle));
+  box-shadow: 0 0 4px rgba(159, 208, 255, 0.85);
+}
+
+.dial-label {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dial-value {
+  font-size: 10px;
+  color: #dbe9f6;
+}
+
+.status {
+  margin-top: 5px;
+  min-height: 16px;
+  color: #9db1c4;
+  font-size: 12px;
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tab Limiter</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="panel">
+      <header class="panel-header">
+        <h1>Tab Limiter</h1>
+        <label class="bypass-toggle">
+          <input id="bypass" type="checkbox" />
+          <span>Bypass</span>
+        </label>
+      </header>
+
+      <section class="main-ui">
+        <div class="meter-wrap">
+          <div class="meter-track" id="meterTrack">
+            <div class="meter-grid"></div>
+            <div class="compression-zone" id="compressionZone"></div>
+            <div class="meter-fill" id="inputFill"></div>
+            <div class="output-marker" id="outputMarker"></div>
+            <button class="threshold-line" id="thresholdLine" type="button" title="Drag to set threshold">
+              <span class="threshold-dot"></span>
+            </button>
+            <div class="ratio-ladder" id="ratioLadder" aria-hidden="true">
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+              <span class="ratio-line"></span>
+            </div>
+            <button class="ratio-drag-zone" id="ratioDragZone" type="button" title="Drag to set ratio"></button>
+            <span class="db-mark db-top">0 dB</span>
+            <span class="db-mark db-bottom">-72 dB</span>
+          </div>
+        </div>
+
+        <div class="readouts">
+          <p class="hint">
+            Drag red line for threshold. Drag center compression area for ratio (blue ladder).
+          </p>
+          <div class="readout-row">
+            <span>Threshold</span>
+            <strong id="thresholdValue">-24 dB</strong>
+          </div>
+          <div class="readout-row">
+            <span>Ratio</span>
+            <strong id="ratioValue">4.0:1</strong>
+          </div>
+          <div class="readout-row">
+            <span>Input</span>
+            <strong id="inputDb">-72.0 dB</strong>
+          </div>
+          <div class="readout-row">
+            <span>Output</span>
+            <strong id="outputDb">-72.0 dB</strong>
+          </div>
+          <div class="readout-row">
+            <span>Gain Reduction</span>
+            <strong id="reductionDb">0.0 dB</strong>
+          </div>
+          <div class="readout-row">
+            <span>CPU Load</span>
+            <strong id="cpuLoadValue">0%</strong>
+          </div>
+          <div class="readout-row">
+            <span>Underruns</span>
+            <strong id="underrunsValue">0</strong>
+          </div>
+          <div class="readout-row">
+            <span>Engine</span>
+            <strong id="engineValue">loading</strong>
+          </div>
+          <div class="reduction-track">
+            <div class="reduction-fill" id="reductionFill"></div>
+          </div>
+          <div class="reduction-note" id="reductionNote">No compression happening</div>
+
+          <div class="dial-bank">
+            <div class="dial">
+              <button class="dial-knob" id="attackDial" type="button" title="Drag up/down for attack">
+                <span class="dial-indicator"></span>
+              </button>
+              <span class="dial-label">Attack</span>
+              <span class="dial-value" id="attackValue">12 ms</span>
+            </div>
+            <div class="dial">
+              <button class="dial-knob" id="sustainDial" type="button" title="Drag up/down for sustain">
+                <span class="dial-indicator"></span>
+              </button>
+              <span class="dial-label">Sustain</span>
+              <span class="dial-value" id="sustainValue">250 ms</span>
+            </div>
+            <div class="dial">
+              <button class="dial-knob" id="makeupDial" type="button" title="Drag up/down for makeup gain">
+                <span class="dial-indicator"></span>
+              </button>
+              <span class="dial-label">Makeup</span>
+              <span class="dial-value" id="makeupValue">0.0 dB</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="status" id="statusText">Waiting for media on this tab...</footer>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
