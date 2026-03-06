@@ -184,6 +184,9 @@ function smooth(previous, next, amount) {
 }
 
 function nowMs() {
+  if (typeof performance !== "undefined" && performance && typeof performance.now === "function") {
+    return performance.now();
+  }
   if (typeof currentTime === "number") {
     return currentTime * 1000;
   }

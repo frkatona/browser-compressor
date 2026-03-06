@@ -30,6 +30,16 @@ Browser audio compression on the current tab with a Vital synth-inspired UI
    - Gain reduction readout/bar: how much the signal is being attenuated
    - CPU Load: estimated audio callback load
    - Underruns: estimated late/overrun callback events
+   - Engine: processing path currently in use (`AudioWorklet` preferred)
+5. Double-click any control to reset it to default.
+
+## Why Crackling Can Be Tricky
+
+- Browser-side compression can run on different threads and pipelines depending on API availability.
+- If processing falls back to `ScriptProcessorNode`, scheduling shares main-thread contention with page rendering and scripts.
+- Sites like YouTube change buffering/load dynamically (decode load, ads, overlays), so glitches may be intermittent and hard to reproduce.
+- Meter values can disagree with compressor behavior if detector mode and display mode are not aligned.
+- Browser APIs do not expose true hardware underrun counters for this graph, so diagnostics are best-effort estimates.
 
 ## Notes
 

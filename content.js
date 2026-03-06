@@ -190,7 +190,7 @@
 
       const canUseWorklet =
         Boolean(this.context.audioWorklet) &&
-        Boolean(chrome && chrome.runtime && chrome.runtime.getURL);
+        Boolean(typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL);
 
       if (!canUseWorklet) {
         this.initScriptProcessorFallback();

@@ -40,6 +40,7 @@ const el = {
   reductionDb: document.getElementById("reductionDb"),
   cpuLoadValue: document.getElementById("cpuLoadValue"),
   underrunsValue: document.getElementById("underrunsValue"),
+  engineValue: document.getElementById("engineValue"),
   reductionFill: document.getElementById("reductionFill"),
   reductionNote: document.getElementById("reductionNote"),
   attackDial: document.getElementById("attackDial"),
@@ -67,6 +68,7 @@ let lastState = {
   cpuLoadPct: 0,
   lateCallbacks: 0,
   overruns: 0,
+  processorMode: "loading",
   inputDb: DB_FLOOR,
   outputDb: DB_FLOOR,
   reductionDb: 0,
@@ -340,7 +342,8 @@ function mergeState(state) {
     makeupGain: clamp(Number(state.makeupGain ?? lastState.makeupGain), MAKEUP_MIN, MAKEUP_MAX),
     cpuLoadPct: clamp(Number(debug.cpuLoadPct ?? lastState.cpuLoadPct), 0, 300),
     lateCallbacks: Math.max(0, Number(debug.lateCallbacks ?? lastState.lateCallbacks) || 0),
-    overruns: Math.max(0, Number(debug.overruns ?? lastState.overruns) || 0)
+    overruns: Math.max(0, Number(debug.overruns ?? lastState.overruns) || 0),
+    processorMode: String(state.processorMode || debug.processorMode || lastState.processorMode || "unknown")
   };
 }
 
@@ -353,6 +356,7 @@ function render() {
   el.reductionDb.textContent = `${formatDb(lastState.reductionDb)} dB`;
   el.cpuLoadValue.textContent = `${lastState.cpuLoadPct.toFixed(1)}%`;
   el.underrunsValue.textContent = `${lastState.lateCallbacks + lastState.overruns}`;
+  el.engineValue.textContent = formatEngineMode(lastState.processorMode);
   el.attackValue.textContent = formatTimeMs(lastState.attack);
   el.sustainValue.textContent = formatTimeMs(lastState.sustain);
   el.makeupValue.textContent = formatSignedDb(lastState.makeupGain);
@@ -486,6 +490,19 @@ function formatSignedDb(value) {
   const number = Number(value || 0);
   const prefix = number > 0 ? "+" : "";
   return `${prefix}${number.toFixed(1)} dB`;
+}
+
+function formatEngineMode(mode) {
+  if (mode === "worklet") {
+    return "AudioWorklet";
+  }
+  if (mode === "script") {
+    return "ScriptProcessor";
+  }
+  if (mode === "passthrough") {
+    return "Pass-through";
+  }
+  return mode || "unknown";
 }
 
 function toPercent(value, min, max) {
