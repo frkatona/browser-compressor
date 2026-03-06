@@ -3,16 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tab Limiter</title>
+    <title>FRK Compressor</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <main class="panel">
       <header class="panel-header">
-        <h1>Tab Limiter</h1>
-        <label class="bypass-toggle">
+        <h1>FRK Compressor</h1>
+        <label class="bypass-toggle" id="bypassToggle">
           <input id="bypass" type="checkbox" />
-          <span>Bypass</span>
+          <span class="bypass-pill" aria-hidden="true">
+            <span class="bypass-dot"></span>
+          </span>
+          <span class="bypass-text">Bypass</span>
         </label>
       </header>
 
@@ -48,45 +51,8 @@
 
         <div class="readouts">
           <p class="hint">
-            Drag red line for threshold. Drag center compression area for ratio (blue ladder).
+            Drag red line for threshold. Drag upper compression area for ratio (blue ladder).
           </p>
-          <div class="readout-row">
-            <span>Threshold</span>
-            <strong id="thresholdValue">-24 dB</strong>
-          </div>
-          <div class="readout-row">
-            <span>Ratio</span>
-            <strong id="ratioValue">4.0:1</strong>
-          </div>
-          <div class="readout-row">
-            <span>Input</span>
-            <strong id="inputDb">-72.0 dB</strong>
-          </div>
-          <div class="readout-row">
-            <span>Output</span>
-            <strong id="outputDb">-72.0 dB</strong>
-          </div>
-          <div class="readout-row">
-            <span>Gain Reduction</span>
-            <strong id="reductionDb">0.0 dB</strong>
-          </div>
-          <div class="readout-row">
-            <span>CPU Load</span>
-            <strong id="cpuLoadValue">0%</strong>
-          </div>
-          <div class="readout-row">
-            <span>Underruns</span>
-            <strong id="underrunsValue">0</strong>
-          </div>
-          <div class="readout-row">
-            <span>Engine</span>
-            <strong id="engineValue">loading</strong>
-          </div>
-          <div class="reduction-track">
-            <div class="reduction-fill" id="reductionFill"></div>
-          </div>
-          <div class="reduction-note" id="reductionNote">No compression happening</div>
-
           <div class="dial-bank">
             <div class="dial">
               <button class="dial-knob" id="attackDial" type="button" title="Drag up/down for attack">
@@ -110,6 +76,47 @@
               <span class="dial-value" id="makeupValue">0.0 dB</span>
             </div>
           </div>
+          <div class="reduction-track">
+            <div class="reduction-fill" id="reductionFill"></div>
+          </div>
+          <div class="reduction-note" id="reductionNote">No compression happening</div>
+          <details class="value-disclosure" id="valueDisclosure">
+            <summary id="valueSummary">Show Values</summary>
+            <div class="readout-table">
+              <div class="readout-row">
+                <span>Threshold</span>
+                <strong id="thresholdValue">-24 dB</strong>
+              </div>
+              <div class="readout-row">
+                <span>Ratio</span>
+                <strong id="ratioValue">4.0:1</strong>
+              </div>
+              <div class="readout-row">
+                <span>Input</span>
+                <strong id="inputDb">-72.0 dB</strong>
+              </div>
+              <div class="readout-row">
+                <span>Output</span>
+                <strong id="outputDb">-72.0 dB</strong>
+              </div>
+              <div class="readout-row">
+                <span>Gain Reduction</span>
+                <strong id="reductionDb">0.0 dB</strong>
+              </div>
+              <div class="readout-row">
+                <span>CPU Load</span>
+                <strong id="cpuLoadValue">0%</strong>
+              </div>
+              <div class="readout-row">
+                <span>Underruns</span>
+                <strong id="underrunsValue">0</strong>
+              </div>
+              <div class="readout-row">
+                <span>Engine</span>
+                <strong id="engineValue">loading</strong>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 

@@ -45,6 +45,63 @@ body {
   align-items: center;
   gap: 6px;
   color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+  border: 1px solid #3b4f62;
+  border-radius: 999px;
+  padding: 3px 8px 3px 5px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.01));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08);
+}
+
+.bypass-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bypass-pill {
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid #4b6278;
+  background: linear-gradient(180deg, #22303d 0%, #1a2530 100%);
+  position: relative;
+  display: inline-block;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.bypass-dot {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #d5e5f6;
+  box-shadow: 0 0 4px rgba(213, 229, 246, 0.45);
+  transition: transform 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.bypass-text {
+  font-size: 12px;
+  color: #c7d7e6;
+  letter-spacing: 0.2px;
+}
+
+.bypass-toggle input:checked + .bypass-pill {
+  border-color: #5eaaff;
+  background: linear-gradient(180deg, #2d5f92 0%, #21476e 100%);
+}
+
+.bypass-toggle input:checked + .bypass-pill .bypass-dot {
+  transform: translateX(12px);
+  background: #f1f8ff;
+  box-shadow: 0 0 6px rgba(133, 201, 255, 0.95);
+}
+
+.bypass-toggle:hover {
+  border-color: #53718b;
 }
 
 .main-ui {
@@ -68,6 +125,7 @@ body {
   border: 1px solid #3d4f60;
   border-radius: 8px;
   background: linear-gradient(180deg, #0d1318 0%, #101821 100%);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .meter-grid {
@@ -170,14 +228,36 @@ body {
   border-radius: 1px;
   background: var(--accent);
   box-shadow: 0 0 5px rgba(90, 181, 255, 0.75);
+  transition: box-shadow 140ms ease, background-color 140ms ease;
+}
+
+.meter-track.ratio-glow-min {
+  border-color: #9cd5ff;
+  box-shadow: 0 0 10px rgba(156, 213, 255, 0.35), inset 0 0 8px rgba(156, 213, 255, 0.18);
+}
+
+.meter-track.ratio-glow-max {
+  border-color: #63bfff;
+  box-shadow: 0 0 14px rgba(99, 191, 255, 0.58), inset 0 0 12px rgba(99, 191, 255, 0.24);
+}
+
+.ratio-ladder.ratio-glow-min .ratio-line {
+  background: #9ed7ff;
+  box-shadow: 0 0 3px rgba(158, 215, 255, 0.85), 0 0 8px rgba(158, 215, 255, 0.5);
+}
+
+.ratio-ladder.ratio-glow-max .ratio-line {
+  background: #6cc3ff;
+  box-shadow: 0 0 4px rgba(108, 195, 255, 0.95), 0 0 12px rgba(108, 195, 255, 0.7), 0 0 20px rgba(108, 195, 255, 0.42);
 }
 
 .db-mark {
   position: absolute;
   right: 4px;
-  color: #8ea3b6;
+  color: #ffffff;
   font-size: 10px;
   pointer-events: none;
+  text-shadow: 0 0 2px rgba(255, 255, 255, 0.4);
 }
 
 .db-top {
@@ -198,6 +278,30 @@ body {
   margin: 0 0 4px;
   font-size: 11px;
   color: var(--muted);
+}
+
+.value-disclosure {
+  border: 1px solid #324556;
+  border-radius: 7px;
+  background: rgba(8, 12, 16, 0.25);
+  padding: 4px 6px 6px;
+  margin-top: 4px;
+}
+
+.value-disclosure summary {
+  cursor: pointer;
+  color: #d6e4f2;
+  font-size: 12px;
+  user-select: none;
+}
+
+.value-disclosure[open] summary {
+  margin-bottom: 4px;
+}
+
+.readout-table {
+  display: grid;
+  gap: 4px;
 }
 
 .readout-row {
@@ -222,6 +326,7 @@ body {
   border-radius: 999px;
   background: #0d1319;
   overflow: hidden;
+  margin-top: 2px;
 }
 
 .reduction-fill {

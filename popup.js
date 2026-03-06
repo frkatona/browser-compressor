@@ -5,9 +5,10 @@ const THRESHOLD_MAX = 0;
 const RATIO_MIN = 1;
 const RATIO_MAX = 20;
 const MAX_REDUCTION_DB = 24;
-const RATIO_TOP_LINE_OFFSET = 6;
-const RATIO_DRAG_START_OFFSET = 30;
-const RATIO_LINE_MARGIN_BOTTOM = 1;
+const RATIO_CEILING_MARGIN = 1;
+const RATIO_THRESHOLD_GAP = 6;
+const RATIO_DRAG_THRESHOLD_GAP = 30;
+const RATIO_DRAG_SENSITIVITY = 0.5;
 const THRESHOLD_HIT_HALF_HEIGHT = 13;
 const ATTACK_MIN = 0.001;
 const ATTACK_MAX = 0.2;
@@ -15,6 +16,7 @@ const SUSTAIN_MIN = 0.02;
 const SUSTAIN_MAX = 1.5;
 const MAKEUP_MIN = -12;
 const MAKEUP_MAX = 24;
+const RATIO_GLOW_EPSILON = 0.08;
 const DEFAULTS = {
   threshold: -24,
   ratio: 4,
@@ -33,6 +35,9 @@ const el = {
   thresholdLine: document.getElementById("thresholdLine"),
   ratioLadder: document.getElementById("ratioLadder"),
   ratioDragZone: document.getElementById("ratioDragZone"),
+  bypassToggle: document.getElementById("bypassToggle"),
+  valueDisclosure: document.getElementById("valueDisclosure"),
+  valueSummary: document.getElementById("valueSummary"),
   thresholdValue: document.getElementById("thresholdValue"),
   ratioValue: document.getElementById("ratioValue"),
   inputDb: document.getElementById("inputDb"),
@@ -109,12 +114,16 @@ function bindControls() {
     queueSendParams(true);
     render();
   });
-  el.bypass.addEventListener("dblclick", (event) => {
+  const bypassDblClickHandler = (event) => {
     event.preventDefault();
     lastState.bypass = DEFAULTS.bypass;
     queueSendParams(true);
     render();
-  });
+  };
+  el.bypass.addEventListener("dblclick", bypassDblClickHandler);
+  if (el.bypassToggle) {
+    el.bypassToggle.addEventListener("dblclick", bypassDblClickHandler);
+  }
 
   el.thresholdLine.addEventListener("pointerdown", (event) => {
     beginDrag(event, {
@@ -130,9 +139,16 @@ function bindControls() {
   });
 
   el.ratioDragZone.addEventListener("pointerdown", (event) => {
+    const rect = el.meterTrack.getBoundingClientRect();
+    const thresholdY = dbToY(lastState.threshold, rect.height);
+    const minY = RATIO_CEILING_MARGIN;
+    const maxY = Math.max(minY + 1, thresholdY - RATIO_DRAG_THRESHOLD_GAP);
     beginDrag(event, {
       mode: "ratio",
-      captureEl: el.ratioDragZone
+      captureEl: el.ratioDragZone,
+      startY: event.clientY,
+      startValue: Number(lastState.ratio),
+      rangePx: Math.max(1, maxY - minY)
     });
   });
   el.ratioDragZone.addEventListener("dblclick", (event) => {
@@ -145,6 +161,12 @@ function bindControls() {
   bindDial(el.attackDial, "attack", ATTACK_MIN, ATTACK_MAX, DEFAULTS.attack);
   bindDial(el.sustainDial, "sustain", SUSTAIN_MIN, SUSTAIN_MAX, DEFAULTS.sustain);
   bindDial(el.makeupDial, "makeupGain", MAKEUP_MIN, MAKEUP_MAX, DEFAULTS.makeupGain);
+
+  if (el.valueDisclosure && el.valueSummary) {
+    el.valueDisclosure.addEventListener("toggle", () => {
+      el.valueSummary.textContent = el.valueDisclosure.open ? "Hide Values" : "Show Values";
+    });
+  }
 
   window.addEventListener("pointermove", (event) => {
     if (!dragState || event.pointerId !== dragState.pointerId) {
@@ -205,7 +227,9 @@ function beginDrag(event, nextDragState) {
   if (dragState.captureEl && dragState.captureEl.setPointerCapture) {
     dragState.captureEl.setPointerCapture(event.pointerId);
   }
-  applyPointerDrag(event.clientY);
+  if (dragState.mode !== "ratio") {
+    applyPointerDrag(event.clientY);
+  }
 }
 
 function applyPointerDrag(clientY) {
@@ -216,7 +240,11 @@ function applyPointerDrag(clientY) {
   if (dragState.mode === "threshold") {
     lastState.threshold = pointerYToThreshold(clientY);
   } else if (dragState.mode === "ratio") {
-    lastState.ratio = pointerYToRatio(clientY, lastState.threshold);
+    const deltaY = clientY - dragState.startY;
+    const ratioSpan = RATIO_MAX - RATIO_MIN;
+    const ratioPerPixel = (ratioSpan / dragState.rangePx) * RATIO_DRAG_SENSITIVITY;
+    const nextRatio = dragState.startValue + deltaY * ratioPerPixel;
+    lastState.ratio = clamp(nextRatio, RATIO_MIN, RATIO_MAX);
   } else if (dragState.mode === "dial") {
     const range = dragState.max - dragState.min;
     const delta = (dragState.startY - clientY) / 180;
@@ -373,9 +401,20 @@ function render() {
   setDialAngle(el.sustainDial, lastState.sustain, SUSTAIN_MIN, SUSTAIN_MAX);
   setDialAngle(el.makeupDial, lastState.makeupGain, MAKEUP_MIN, MAKEUP_MAX);
 
+  renderRatioGlow();
   renderThresholdAndRatio();
   renderReductionNote();
   renderStatus();
+}
+
+function renderRatioGlow() {
+  const nearMin = lastState.ratio <= RATIO_MIN + RATIO_GLOW_EPSILON;
+  const nearMax = lastState.ratio >= RATIO_MAX - RATIO_GLOW_EPSILON;
+
+  el.ratioLadder.classList.toggle("ratio-glow-min", nearMin);
+  el.ratioLadder.classList.toggle("ratio-glow-max", nearMax);
+  el.meterTrack.classList.toggle("ratio-glow-min", nearMin);
+  el.meterTrack.classList.toggle("ratio-glow-max", nearMax);
 }
 
 function renderThresholdAndRatio() {
@@ -385,18 +424,20 @@ function renderThresholdAndRatio() {
   }
 
   const thresholdY = dbToY(lastState.threshold, trackHeight);
-  const floorY = trackHeight - RATIO_LINE_MARGIN_BOTTOM;
+  const ceilingY = RATIO_CEILING_MARGIN;
+  const bridgeBottomY = Math.max(ceilingY, thresholdY - RATIO_THRESHOLD_GAP);
 
   el.thresholdLine.style.top = `${Math.round(thresholdY - THRESHOLD_HIT_HALF_HEIGHT)}px`;
   el.compressionZone.style.height = `${Math.max(0, Math.round(thresholdY))}px`;
 
-  const linePositions = ratioLinePositions(lastState.ratio, thresholdY, floorY, ratioLines.length);
+  const linePositions = ratioLinePositions(lastState.ratio, ceilingY, bridgeBottomY, ratioLines.length);
   for (let i = 0; i < ratioLines.length; i += 1) {
     ratioLines[i].style.top = `${Math.round(linePositions[i])}px`;
   }
 
-  const dragTop = Math.min(floorY, thresholdY + RATIO_DRAG_START_OFFSET);
-  const dragHeight = Math.max(18, floorY - dragTop + 1);
+  const dragTop = ceilingY;
+  const dragBottom = Math.max(ceilingY, thresholdY - RATIO_DRAG_THRESHOLD_GAP);
+  const dragHeight = Math.max(18, dragBottom - dragTop + 1);
   el.ratioDragZone.style.top = `${Math.round(dragTop)}px`;
   el.ratioDragZone.style.height = `${Math.round(dragHeight)}px`;
 }
@@ -437,29 +478,18 @@ function pointerYToThreshold(clientY) {
   return clamp(db, THRESHOLD_MIN, THRESHOLD_MAX);
 }
 
-function pointerYToRatio(clientY, thresholdDb) {
-  const rect = el.meterTrack.getBoundingClientRect();
-  const y = clamp(clientY - rect.top, 0, rect.height);
-  const thresholdY = dbToY(thresholdDb, rect.height);
-  const minY = thresholdY + RATIO_DRAG_START_OFFSET;
-  const maxY = rect.height - RATIO_LINE_MARGIN_BOTTOM;
-  const clampedY = clamp(y, minY, maxY);
-  const norm = maxY <= minY ? 0 : (clampedY - minY) / (maxY - minY);
-  return clamp(RATIO_MIN + norm * (RATIO_MAX - RATIO_MIN), RATIO_MIN, RATIO_MAX);
-}
-
-function ratioLinePositions(ratio, thresholdY, floorY, lineCount) {
+function ratioLinePositions(ratio, ceilingY, bridgeBottomY, lineCount) {
   const norm = toPercent(ratio, RATIO_MIN, RATIO_MAX) / 100;
-  const gamma = 3.2 - 2.2 * norm;
-  const topY = Math.min(floorY, thresholdY + RATIO_TOP_LINE_OFFSET);
-  const depth = Math.max(0, floorY - topY);
+  const gamma = 1 + norm * 5.5;
+  const topY = Math.min(bridgeBottomY, ceilingY);
+  const depth = Math.max(0, bridgeBottomY - topY);
   const output = [];
 
   for (let i = 0; i < lineCount; i += 1) {
     const t = lineCount === 1 ? 0 : i / (lineCount - 1);
-    const shaped = Math.pow(t, gamma);
+    const shaped = 1 - Math.pow(1 - t, gamma);
     const y = topY + shaped * depth;
-    output.push(clamp(y, topY, floorY));
+    output.push(clamp(y, topY, bridgeBottomY));
   }
 
   return output;
